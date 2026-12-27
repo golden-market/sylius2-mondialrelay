@@ -1,0 +1,31 @@
+{% extends '@SyliusAdmin/shared/layout/base.html.twig' %}
+
+{% block title %}{{ 'golden_market_mondial_relay.ui.title'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        <div class="page-body">
+            <div class="container-xl">
+                <h1>{{ 'golden_market_mondial_relay.ui.title'|trans }}</h1>
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success">{{ message|trans }}</div>
+                {% endfor %}
+                <p>
+                    {{ 'golden_market_mondial_relay.ui.search'|trans }}:
+                    <strong>{{ (settings.canSearch ? 'sylius.ui.yes_label' : 'sylius.ui.no_label')|trans }}</strong>
+                    &middot; {{ 'golden_market_mondial_relay.ui.labels'|trans }}:
+                    <strong>{{ (settings.canCreateLabels ? 'sylius.ui.yes_label' : 'sylius.ui.no_label')|trans }}</strong>
+                </p>
+                <div class="card">
+                    <div class="card-body">
+                        {{ form_start(form) }}
+                        {{ form_widget(form) }}
+                        <button type="submit" class="btn btn-primary">{{ 'sylius.ui.save_changes'|trans }}</button>
+                        <a href="{{ path('sylius_admin_dashboard') }}" class="btn">{{ 'sylius.ui.cancel'|trans }}</a>
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

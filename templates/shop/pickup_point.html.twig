@@ -1,0 +1,92 @@
+{% set order = hookable_metadata.context.order %}
+{% set shipment = order.shipments[hookable_metadata.context.index - 1]|default(null) %}
+{% set settings = golden_market_mondial_relay_settings() %}
+{% if shipment and settings.canSearch and settings.shippingMethodCodes is not empty %}
+    {% set point = golden_market_mondial_relay_point(shipment) %}
+    <div class="card mb-4 d-none" data-live-ignore id="mondial-relay-{{ shipment.id }}"
+         data-mondial-relay
+         data-methods="{{ settings.shippingMethodCodes|json_encode }}"
+         data-url="{{ path('golden_market_mondial_relay_shop_search') }}"
+         data-shipment="{{ shipment.id }}"
+         data-country="{{ order.shippingAddress.countryCode|default('') }}"
+         data-token="{{ csrf_token('golden_market_mondial_relay') }}"
+         data-error="{{ 'golden_market_mondial_relay.pickup_point.error'|trans }}"
+         data-none="{{ 'golden_market_mondial_relay.pickup_point.none'|trans }}">
+        <div class="card-body">
+            <h5>{{ 'golden_market_mondial_relay.pickup_point.title'|trans }}</h5>
+            <p data-mr-chosen aria-live="polite">{% if point %}<strong>{{ point.name }}</strong> — {{ point.street }}, {{ point.postcode }} {{ point.city }}{% endif %}</p>
+            <div class="input-group mb-3">
+                <input type="text" class="form-control" maxlength="10" data-mr-postcode
+                       value="{{ order.shippingAddress.postcode|default('') }}"
+                       aria-label="{{ 'sylius.ui.postcode'|trans }}">
+                <button type="button" class="btn btn-outline-secondary" data-mr-search>{{ 'golden_market_mondial_relay.pickup_point.search'|trans }}</button>
+            </div>
+            <div class="list-group" data-mr-results></div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        // Delegated on the document: the shipping form is redrawn without reloading the page.
+        function show() {
+            document.querySelectorAll('[data-mondial-relay]').forEach(function (box) {
+                var codes = JSON.parse(box.dataset.methods);
+                var form = box.closest('form') || document;
+                var chosen = Array.prototype.some.call(form.querySelectorAll('input[type=radio][name*="[method]"]:checked'), function (input) {
+                    return codes.indexOf(input.value) !== -1;
+                });
+                box.classList.toggle('d-none', !chosen);
+            });
+        }
+        function fail(box, text) {
+            var list = box.querySelector('[data-mr-results]');
+            list.textContent = text;
+        }
+        function search(box) {
+            var query = new URLSearchParams({country: box.dataset.country, postcode: box.querySelector('[data-mr-postcode]').value, _token: box.dataset.token});
+            fetch(box.dataset.url + '?' + query, {headers: {Accept: 'application/json'}})
+                .then(function (response) { if (!response.ok) { throw new Error(); } return response.json(); })
+                .then(function (data) {
+                    var list = box.querySelector('[data-mr-results]');
+                    list.textContent = data.points.length ? '' : box.dataset.none;
+                    data.points.forEach(function (point) {
+                        // textContent only: the names come from outside.
+                        var item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'list-group-item list-group-item-action';
+                        item.dataset.mrNumber = point.number;
+                        item.textContent = point.name + ' — ' + point.street + ', ' + point.postcode + ' ' + point.city;
+                        list.appendChild(item);
+                    });
+                })
+                .catch(function () { fail(box, box.dataset.error); });
+        }
+        function select(box, item) {
+            var body = new URLSearchParams({shipment: box.dataset.shipment, number: item.dataset.mrNumber, _token: box.dataset.token});
+            fetch(box.dataset.url, {method: 'POST', body: body, headers: {Accept: 'application/json'}})
+                .then(function (response) { if (!response.ok) { throw new Error(); } })
+                .then(function () {
+                    box.querySelector('[data-mr-chosen]').textContent = item.textContent;
+                    box.querySelector('[data-mr-results]').textContent = '';
+                })
+                .catch(function () { fail(box, box.dataset.error); });
+        }
+        if (!window.goldenMarketMondialRelay) {
+            window.goldenMarketMondialRelay = true;
+            document.addEventListener('change', show);
+            document.addEventListener('click', function (event) {
+                var box = event.target.closest('[data-mondial-relay]');
+                if (!box) { return; }
+                if (event.target.closest('[data-mr-search]')) { search(box); }
+                var item = event.target.closest('[data-mr-number]');
+                if (item) { select(box, item); }
+            });
+            document.addEventListener('keydown', function (event) {
+                var box = event.target.closest && event.target.closest('[data-mondial-relay]');
+                if (box && event.key === 'Enter' && event.target.matches('[data-mr-postcode]')) { event.preventDefault(); search(box); }
+            });
+            document.addEventListener('DOMContentLoaded', show);
+        }
+        show();
+    })();
+    </script>
+{% endif %}

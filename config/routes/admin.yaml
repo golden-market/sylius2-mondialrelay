@@ -1,0 +1,11 @@
+golden_market_mondial_relay_admin_settings:
+    path: /mondial-relay
+    methods: [GET, POST]
+    controller: GoldenMarket\SyliusMondialRelayPlugin\Controller\SettingsController
+
+golden_market_mondial_relay_admin_label:
+    path: /mondial-relay/shipments/{id}/label
+    methods: [POST]
+    requirements:
+        id: '\d+'
+    controller: GoldenMarket\SyliusMondialRelayPlugin\Controller\LabelController

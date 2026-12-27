@@ -1,0 +1,9 @@
+golden_market_mondial_relay_shop_search:
+    path: /mondial-relay/points
+    methods: [GET]
+    controller: GoldenMarket\SyliusMondialRelayPlugin\Controller\PickupPointController::search
+
+golden_market_mondial_relay_shop_select:
+    path: /mondial-relay/points
+    methods: [POST]
+    controller: GoldenMarket\SyliusMondialRelayPlugin\Controller\PickupPointController::select

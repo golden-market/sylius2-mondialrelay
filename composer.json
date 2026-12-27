@@ -1,0 +1,37 @@
+{
+    "name": "golden-market/sylius2-mondialrelay",
+    "type": "sylius-plugin",
+    "description": "Mondial Relay pickup points and shipping labels for Sylius 2.",
+    "keywords": ["sylius", "sylius-plugin", "shipping", "mondial-relay", "pickup-point"],
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "ext-dom": "*",
+        "sylius/sylius": "^2.2",
+        "symfony/http-client": "^6.4 || ^7.4 || ^8.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^10.5",
+        "sylius-labs/coding-standard": "^4.4"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": false,
+            "php-http/discovery": false,
+            "symfony/flex": false,
+            "symfony/runtime": false
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "GoldenMarket\\SyliusMondialRelayPlugin\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\GoldenMarket\\SyliusMondialRelayPlugin\\": "tests/"
+        }
+    }
+}

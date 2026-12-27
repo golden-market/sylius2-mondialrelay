@@ -1,0 +1,10 @@
+parameters:
+    level: 9
+    paths:
+        - src
+        - config
+    ignoreErrors:
+        # Doctrine sets the identifiers.
+        -
+            identifiers: [property.unusedType, property.onlyWritten]
+            path: src/Entity

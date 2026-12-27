@@ -1,0 +1,39 @@
+golden_market_mondial_relay:
+    ui:
+        title: Mondial Relay
+        saved: Mondial Relay settings saved.
+        search: Pickup point search ready
+        labels: Label creation ready
+    form:
+        shipping_methods: Pickup point shipping methods
+        brand: Merchant code (or CustomerId)
+        private_key: Private key (pickup point search)
+        api_login: API login (labels)
+        api_password: API password (labels)
+        secret_help: Leave empty to keep the saved value.
+        mode: Label platform
+        sandbox: Test (sandbox)
+        production: Production
+        delivery_mode: Delivery code
+        grams_per_weight_unit: Grams in one unit of product weight
+        sender_name: Sender
+        sender_street: Sender address
+        sender_postcode: Postcode
+        sender_city: City
+        sender_country: Country
+        sender_phone: Phone
+        sender_email: E-mail
+    pickup_point:
+        title: Your pickup point
+        search: Search
+        none: No pickup point found for this postcode.
+        error: The pickup point search is unavailable. Try again or choose another shipping method.
+    label:
+        create: Create the label
+        download: Label
+        grams: Parcel weight in grams
+        created: Mondial Relay label created. Its shipment number is the tracking number.
+        exists: This shipment already has a label.
+        weight: The parcel must weigh at least 10 grams.
+        refused: Mondial Relay did not create the label. The details are in the logs.
+        not_possible: The label cannot be created. Check the Mondial Relay settings and the pickup point.

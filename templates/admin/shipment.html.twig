@@ -1,0 +1,21 @@
+{% set shipment = hookable_metadata.context.resource is defined and hookable_metadata.context.shipment is not defined ? null : hookable_metadata.context.shipment|default(null) %}
+{% set point = shipment ? golden_market_mondial_relay_point(shipment) : null %}
+{% if point %}
+    <td class="px-3 py-2">
+        <div><strong>Mondial Relay {{ point.number }}</strong></div>
+        <div>{{ point.name }}</div>
+        <div>{{ point.street }}, {{ point.postcode }} {{ point.city }} ({{ point.country }})</div>
+        {% if point.labelUrl %}
+            <a href="{{ point.labelUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm mt-2">{{ 'golden_market_mondial_relay.label.download'|trans }} {{ point.shipmentNumber }}</a>
+        {% else %}
+            <form method="post" action="{{ path('golden_market_mondial_relay_admin_label', {id: shipment.id}) }}" class="d-flex gap-2 mt-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('golden_market_mondial_relay' ~ shipment.id) }}">
+                <input type="number" name="weight" min="10" required class="form-control form-control-sm w-auto"
+                       value="{{ (shipment.shippingWeight * golden_market_mondial_relay_settings().gramsPerWeightUnit)|round }}"
+                       aria-label="{{ 'golden_market_mondial_relay.label.grams'|trans }}">
+                <span class="align-self-center">g</span>
+                <button type="submit" class="btn btn-sm btn-primary">{{ 'golden_market_mondial_relay.label.create'|trans }}</button>
+            </form>
+        {% endif %}
+    </td>
+{% endif %}

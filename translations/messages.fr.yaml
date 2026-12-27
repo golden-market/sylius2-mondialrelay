@@ -1,0 +1,39 @@
+golden_market_mondial_relay:
+    ui:
+        title: Mondial Relay
+        saved: Réglages Mondial Relay enregistrés.
+        search: Recherche de points relais prête
+        labels: Création d'étiquettes prête
+    form:
+        shipping_methods: Modes de livraison en point relais
+        brand: Code enseigne (ou CustomerId)
+        private_key: Clé privée (recherche de points relais)
+        api_login: Identifiant API (étiquettes)
+        api_password: Mot de passe API (étiquettes)
+        secret_help: Laisser vide pour conserver la valeur enregistrée.
+        mode: Plateforme des étiquettes
+        sandbox: Test (bac à sable)
+        production: Production
+        delivery_mode: Code de livraison
+        grams_per_weight_unit: Grammes pour 1 unité de poids des produits
+        sender_name: Expéditeur
+        sender_street: Adresse de l'expéditeur
+        sender_postcode: Code postal
+        sender_city: Ville
+        sender_country: Pays
+        sender_phone: Téléphone
+        sender_email: E-mail
+    pickup_point:
+        title: Votre point relais
+        search: Rechercher
+        none: Aucun point relais trouvé pour ce code postal.
+        error: La recherche de points relais est indisponible. Réessayez ou choisissez un autre mode de livraison.
+    label:
+        create: Créer l'étiquette
+        download: Étiquette
+        grams: Poids du colis en grammes
+        created: Étiquette Mondial Relay créée. Le numéro d'expédition sert de numéro de suivi.
+        exists: Cet envoi a déjà une étiquette.
+        weight: Le poids du colis doit être d'au moins 10 grammes.
+        refused: Mondial Relay n'a pas créé l'étiquette. Le détail est dans les journaux.
+        not_possible: Impossible de créer l'étiquette. Vérifiez les réglages Mondial Relay et le point relais.
