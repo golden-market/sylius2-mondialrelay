@@ -41,10 +41,10 @@ class PickupPoint
     #[ORM\Column(length: 2)]
     private string $country = '';
 
-    #[ORM\Column(length: 32, nullable: true)]
+    #[ORM\Column(name: 'shipment_number', length: 32, nullable: true)]
     private ?string $shipmentNumber = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(name: 'label_url', type: 'text', nullable: true)]
     private ?string $labelUrl = null;
 
     public function __construct(ShipmentInterface $shipment)

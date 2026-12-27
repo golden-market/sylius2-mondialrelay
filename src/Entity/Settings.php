@@ -23,48 +23,48 @@ class Settings
     #[ORM\Column(length: 8)]
     private string $brand = '';
 
-    #[ORM\Column(type: 'text')]
+    #[ORM\Column(name: 'private_key', type: 'text')]
     private string $privateKey = '';
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(name: 'api_login', length: 255)]
     private string $apiLogin = '';
 
-    #[ORM\Column(type: 'text')]
+    #[ORM\Column(name: 'api_password', type: 'text')]
     private string $apiPassword = '';
 
     #[ORM\Column(length: 16)]
     private string $mode = self::SANDBOX;
 
-    #[ORM\Column(length: 3)]
+    #[ORM\Column(name: 'delivery_mode', length: 3)]
     private string $deliveryMode = '24R';
 
     /** @var list<string> */
-    #[ORM\Column(type: 'json')]
+    #[ORM\Column(name: 'shipping_method_codes', type: 'json')]
     private array $shippingMethodCodes = [];
 
     /** Grams in one unit of the weights typed on product variants. */
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(name: 'grams_per_weight_unit', type: 'integer')]
     private int $gramsPerWeightUnit = 1000;
 
-    #[ORM\Column(length: 30)]
+    #[ORM\Column(name: 'sender_name', length: 30)]
     private string $senderName = '';
 
-    #[ORM\Column(length: 40)]
+    #[ORM\Column(name: 'sender_street', length: 40)]
     private string $senderStreet = '';
 
-    #[ORM\Column(length: 10)]
+    #[ORM\Column(name: 'sender_postcode', length: 10)]
     private string $senderPostcode = '';
 
-    #[ORM\Column(length: 30)]
+    #[ORM\Column(name: 'sender_city', length: 30)]
     private string $senderCity = '';
 
-    #[ORM\Column(length: 2)]
+    #[ORM\Column(name: 'sender_country', length: 2)]
     private string $senderCountry = 'FR';
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(name: 'sender_phone', length: 20)]
     private string $senderPhone = '';
 
-    #[ORM\Column(length: 70)]
+    #[ORM\Column(name: 'sender_email', length: 70)]
     private string $senderEmail = '';
 
     public function getId(): ?int
