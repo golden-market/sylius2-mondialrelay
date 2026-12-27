@@ -15,6 +15,9 @@ golden_market_mondial_relay:
         sandbox: Test (bac à sable)
         production: Production
         delivery_mode: Code de livraison
+        collection_mode: "Remise des colis"
+        collected: "Enlèvement chez le marchand"
+        dropped: "Dépôt en point relais"
         grams_per_weight_unit: Grammes pour 1 unité de poids des produits
         sender_name: Expéditeur
         sender_street: Adresse de l'expéditeur
@@ -32,8 +35,4 @@ golden_market_mondial_relay:
         create: Créer l'étiquette
         download: Étiquette
         grams: Poids du colis en grammes
-        created: Étiquette Mondial Relay créée. Le numéro d'expédition sert de numéro de suivi.
-        exists: Cet envoi a déjà une étiquette.
-        weight: Le poids du colis doit être d'au moins 10 grammes.
-        refused: Mondial Relay n'a pas créé l'étiquette. Le détail est dans les journaux.
-        not_possible: Impossible de créer l'étiquette. Vérifiez les réglages Mondial Relay et le point relais.
+        get_on_connect: "Numéro à retrouver sur Connect pour imprimer l'étiquette :"

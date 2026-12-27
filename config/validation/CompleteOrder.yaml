@@ -1,0 +1,5 @@
+# The shop API validates this command, not the stored order.
+Sylius\Bundle\ApiBundle\Command\Checkout\CompleteOrder:
+    constraints:
+        - GoldenMarket\SyliusMondialRelayPlugin\Validator\PickupPointChosen:
+              groups: [sylius_checkout_complete]

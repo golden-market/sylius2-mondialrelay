@@ -40,10 +40,11 @@ Les codes d'accès sont chiffrés avec la clé de paiement de Sylius : la géné
 
 ## 4. Réglages
 
-1. Créer le mode de livraison (nom, zone, tarif) dans l'admin.
+1. Créer le mode de livraison (nom, zone, tarif) dans l'admin, **désactivé** tant que les réglages ne sont pas faits.
 2. Configuration > Mondial Relay : cocher ce mode, saisir le code enseigne et la clé privée (recherche),
    l'identifiant et le mot de passe API (étiquettes, plateforme de test d'abord), et l'expéditeur.
-3. Vérifier « grammes pour 1 unité de poids » : il sert à préremplir le poids de l'étiquette.
+3. Choisir la remise des colis selon le contrat (enlèvement chez le marchand ou dépôt en point relais), puis activer le mode.
+4. Vérifier « grammes pour 1 unité de poids » : il sert à préremplir le poids de l'étiquette.
 
 La recherche de points relais n'a pas de plateforme de test dans ce plugin : elle utilise le compte saisi.
 

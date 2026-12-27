@@ -9,6 +9,7 @@ use GoldenMarket\SyliusMondialRelayPlugin\Entity\PickupPoint;
 use GoldenMarket\SyliusMondialRelayPlugin\Entity\Settings;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface as CoreShipmentInterface;
+use Sylius\Component\Core\OrderPaymentStates;
 use Sylius\Component\Shipping\Model\ShipmentInterface;
 
 /** What the plugin reads: its settings, and the pickup point of a shipment. */
@@ -34,6 +35,24 @@ class MondialRelay
         $code = $shipment->getMethod()?->getCode();
 
         return null !== $code && in_array($code, $this->settings()->getShippingMethodCodes(), true);
+    }
+
+    /**
+     * Why no label can be bought for this shipment, null when one can. The same rule shows the form
+     * and accepts it.
+     */
+    public function labelBlocker(CoreShipmentInterface $shipment): ?string
+    {
+        $order = $shipment->getOrder();
+
+        return match (true) {
+            !$order instanceof OrderInterface, OrderInterface::STATE_CART === $order->getState() => 'not_placed',
+            OrderInterface::STATE_CANCELLED === $order->getState(), CoreShipmentInterface::STATE_CANCELLED === $shipment->getState() => 'cancelled',
+            !$this->isMondialRelay($shipment) => 'other_method',
+            null === $this->validPickupPoint($shipment) => 'no_point',
+            OrderPaymentStates::STATE_PAID !== $order->getPaymentState() => 'unpaid',
+            default => null,
+        };
     }
 
     /** True when a shipment of the order goes by Mondial Relay without a usable pickup point. */

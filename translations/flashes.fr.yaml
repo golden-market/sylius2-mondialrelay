@@ -1,3 +1,17 @@
 golden_market_mondial_relay:
     pickup_point:
         required: Choisissez un point relais.
+    label:
+        created: "Étiquette Mondial Relay créée. Le numéro d'expédition sert de numéro de suivi."
+        exists: "Cet envoi a déjà une étiquette."
+        weight: "Le poids du colis doit être d'au moins 10 grammes."
+        refused: "Mondial Relay n'a pas créé l'étiquette. Le détail est dans les journaux."
+        unknown: "Réponse inconnue de Mondial Relay : l'expédition existe peut-être. Vérifiez sur Connect avant de recommencer."
+        not_possible: "Impossible de créer l'étiquette. Vérifiez les réglages Mondial Relay et le point relais."
+        place_ignored: "Attention : Mondial Relay a ignoré le lieu de livraison. Vérifiez l'expédition sur Connect."
+        warnings: "Mondial Relay a renvoyé un avertissement : détail dans les journaux."
+        blocked_not_placed: "Étiquette impossible : la commande n'est pas passée."
+        blocked_cancelled: "Étiquette impossible : commande ou envoi annulé."
+        blocked_other_method: "Étiquette impossible : l'envoi n'est pas en Mondial Relay."
+        blocked_no_point: "Étiquette impossible : aucun point relais dans le pays de livraison."
+        blocked_unpaid: "Étiquette possible une fois la commande payée."

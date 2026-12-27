@@ -8,7 +8,9 @@
         "php": "^8.2",
         "ext-dom": "*",
         "sylius/sylius": "^2.2",
-        "symfony/http-client": "^6.4 || ^7.4 || ^8.0"
+        "symfony/http-client": "^7.4 || ^8.0",
+        "symfony/rate-limiter": "^7.4 || ^8.0",
+        "symfony/string": "^7.4 || ^8.0"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.1",

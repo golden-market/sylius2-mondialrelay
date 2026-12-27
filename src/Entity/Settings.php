@@ -38,6 +38,10 @@ class Settings
     #[ORM\Column(name: 'delivery_mode', length: 3)]
     private string $deliveryMode = '24R';
 
+    /** How parcels reach the network: collected at the merchant (CCC) or dropped at a pickup point (REL). */
+    #[ORM\Column(name: 'collection_mode', length: 3, options: ['default' => 'CCC'])]
+    private string $collectionMode = 'CCC';
+
     /** @var list<string> */
     #[ORM\Column(name: 'shipping_method_codes', type: 'json')]
     private array $shippingMethodCodes = [];
@@ -130,6 +134,16 @@ class Settings
     public function setDeliveryMode(string $deliveryMode): void
     {
         $this->deliveryMode = $deliveryMode;
+    }
+
+    public function getCollectionMode(): string
+    {
+        return $this->collectionMode;
+    }
+
+    public function setCollectionMode(string $collectionMode): void
+    {
+        $this->collectionMode = $collectionMode;
     }
 
     /** @return list<string> */

@@ -1,3 +1,5 @@
 golden_market_mondial_relay:
     pickup_point:
         required: Choisissez un point relais.
+    form:
+        search_needed: "Saisissez le code enseigne et la clé privée avant de cocher un mode de livraison."

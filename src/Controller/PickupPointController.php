@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace GoldenMarket\SyliusMondialRelayPlugin\Controller;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\MondialRelayException;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\PickupPointClient;
@@ -13,12 +14,18 @@ use Psr\Log\LoggerInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Order\Context\CartContextInterface;
+use Sylius\Component\Payment\Encryption\Exception\EncryptionException;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
 /** Both calls work on the visitor's own cart only, and are refused when it is empty. */
 final class PickupPointController
@@ -32,6 +39,9 @@ final class PickupPointController
         private readonly EntityManagerInterface $entityManager,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly LoggerInterface $logger,
+        private readonly CacheInterface $cache,
+        #[Autowire(service: 'golden_market_mondial_relay.limiter')]
+        private readonly RateLimiterFactory $limiter,
     ) {
     }
 
@@ -44,9 +54,22 @@ final class PickupPointController
             return new JsonResponse(['points' => []], 422);
         }
 
+        $settings = $this->settings();
+
         try {
-            return new JsonResponse(['points' => $this->client->search($this->settings(), $country, $postcode)]);
-        } catch (MondialRelayException $exception) {
+            // The same postcode gives the same points for a while: asked once.
+            $points = $this->cache->get(
+                'golden_market_mondial_relay.' . hash('xxh128', $settings->getBrand() . $settings->getDeliveryMode() . $country . $postcode),
+                function (ItemInterface $item) use ($request, $settings, $country, $postcode): array {
+                    $item->expiresAfter(600);
+                    $this->limit($request);
+
+                    return $this->client->search($settings, $country, $postcode);
+                },
+            );
+
+            return new JsonResponse(['points' => $points]);
+        } catch (MondialRelayException|EncryptionException $exception) {
             $this->logger->error('Mondial Relay: ' . $exception->getMessage(), ['exception' => $exception]);
 
             return new JsonResponse(['points' => []], 502);
@@ -69,9 +92,12 @@ final class PickupPointController
             return new JsonResponse([], 422);
         }
 
+        $settings = $this->settings();
+        $this->limit($request);
+
         try {
-            $points = $this->client->search($this->settings(), $country, '', $number);
-        } catch (MondialRelayException $exception) {
+            $points = $this->client->search($settings, $country, '', $number);
+        } catch (MondialRelayException|EncryptionException $exception) {
             $this->logger->error('Mondial Relay: ' . $exception->getMessage(), ['exception' => $exception]);
 
             return new JsonResponse([], 502);
@@ -81,13 +107,27 @@ final class PickupPointController
                 $chosen = $this->mondialRelay->pickupPoint($shipment) ?? new PickupPoint($shipment);
                 $chosen->choose($point);
                 $this->entityManager->persist($chosen);
-                $this->entityManager->flush();
+
+                try {
+                    $this->entityManager->flush();
+                } catch (UniqueConstraintViolationException) {
+                    // Two clicks at once: the other one saved the point.
+                    return new JsonResponse([], 409);
+                }
 
                 return new JsonResponse(['point' => $point]);
             }
         }
 
         return new JsonResponse([], 422);
+    }
+
+    /** Every call that reaches Mondial Relay is made with the merchant's account. */
+    private function limit(Request $request): void
+    {
+        if (!$this->limiter->create((string) $request->getClientIp())->consume()->isAccepted()) {
+            throw new TooManyRequestsHttpException();
+        }
     }
 
     private function cart(string $token): OrderInterface

@@ -65,7 +65,7 @@ class PickupPoint
     public function record(Label $label): void
     {
         $this->shipmentNumber = mb_substr($label->shipmentNumber, 0, 32);
-        $this->labelUrl = $label->url;
+        $this->labelUrl = '' === $label->url ? null : $label->url;
     }
 
     public function getShipment(): ShipmentInterface

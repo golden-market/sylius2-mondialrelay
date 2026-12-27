@@ -10,11 +10,13 @@ use GoldenMarket\SyliusMondialRelayPlugin\Api\Address;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\LabelClient;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\LabelRequest;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\MondialRelayException;
+use GoldenMarket\SyliusMondialRelayPlugin\Api\UnknownOutcomeException;
 use GoldenMarket\SyliusMondialRelayPlugin\Repository\MondialRelay;
 use Psr\Log\LoggerInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Core\Repository\ShipmentRepositoryInterface;
+use Sylius\Component\Payment\Encryption\Exception\EncryptionException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -52,31 +54,38 @@ final class LabelController
             throw new NotFoundHttpException('Unknown shipment.');
         }
 
-        [$type, $message] = $this->entityManager->wrapInTransaction(fn (): array => $this->create($shipment, $order, $request->request->getInt('weight')));
+        $flashes = $this->entityManager->wrapInTransaction(fn (): array => $this->create($shipment, $request->request->getInt('weight')));
         $session = $request->getSession();
         if ($session instanceof FlashBagAwareSessionInterface) {
-            $session->getFlashBag()->add($type, $message);
+            foreach ($flashes as [$type, $message]) {
+                $session->getFlashBag()->add($type, $message);
+            }
         }
 
         return new RedirectResponse($this->urlGenerator->generate('sylius_admin_order_show', ['id' => $order->getId()]));
     }
 
-    /** @return array{string, string} flash type and translation key */
-    private function create(ShipmentInterface $shipment, OrderInterface $order, int $weight): array
+    /** @return list<array{string, string}> flash types and translation keys */
+    private function create(ShipmentInterface $shipment, int $weight): array
     {
         $settings = $this->mondialRelay->settings();
         $point = $this->mondialRelay->pickupPoint($shipment);
-        $address = $order->getShippingAddress();
-        if (null === $point || null === $address || !$settings->canCreateLabels()) {
-            return ['error', 'golden_market_mondial_relay.label.not_possible'];
+        $order = $shipment->getOrder();
+        $address = $order instanceof OrderInterface ? $order->getShippingAddress() : null;
+        if (null === $point || !$order instanceof OrderInterface || null === $address || !$settings->canCreateLabels()) {
+            return [['error', 'golden_market_mondial_relay.label.not_possible']];
         }
         // Locked so that two clicks cannot buy two labels.
         $this->entityManager->refresh($point, LockMode::PESSIMISTIC_WRITE);
         if (null !== $point->getShipmentNumber()) {
-            return ['info', 'golden_market_mondial_relay.label.exists'];
+            return [['info', 'golden_market_mondial_relay.label.exists']];
+        }
+        $blocker = $this->mondialRelay->labelBlocker($shipment);
+        if (null !== $blocker) {
+            return [['error', 'golden_market_mondial_relay.label.blocked_' . $blocker]];
         }
         if ($weight < 10) {
-            return ['error', 'golden_market_mondial_relay.label.weight'];
+            return [['error', 'golden_market_mondial_relay.label.weight']];
         }
 
         try {
@@ -88,14 +97,27 @@ final class LabelController
                 new Address('', '', $settings->getSenderName(), $settings->getSenderStreet(), $settings->getSenderPostcode(), $settings->getSenderCity(), $settings->getSenderCountry(), $settings->getSenderPhone(), $settings->getSenderEmail()),
                 new Address((string) $address->getFirstName(), (string) $address->getLastName(), (string) $address->getCompany(), (string) $address->getStreet(), (string) $address->getPostcode(), (string) $address->getCity(), (string) $address->getCountryCode(), (string) $address->getPhoneNumber(), (string) $order->getCustomer()?->getEmail()),
             ));
-        } catch (MondialRelayException $exception) {
+        } catch (UnknownOutcomeException $exception) {
+            $this->logger->critical('Mondial Relay: unknown outcome, check the account before retrying.', ['order' => $order->getNumber(), 'exception' => $exception]);
+
+            return [['error', 'golden_market_mondial_relay.label.unknown']];
+        } catch (MondialRelayException|EncryptionException $exception) {
             $this->logger->error('Mondial Relay: ' . $exception->getMessage(), ['exception' => $exception]);
 
-            return ['error', 'golden_market_mondial_relay.label.refused'];
+            return [['error', 'golden_market_mondial_relay.label.refused']];
         }
+        // Written before anything is saved: the number must survive a failure of the database.
+        $this->logger->error('Mondial Relay shipment created.', ['order' => $order->getNumber(), 'shipment' => $label->shipmentNumber, 'warnings' => $label->warnings]);
         $point->record($label);
         $shipment->setTracking($label->shipmentNumber);
 
-        return ['success', 'golden_market_mondial_relay.label.created'];
+        $flashes = [['success', 'golden_market_mondial_relay.label.created']];
+        if ($label->ignoredTheDeliveryPlace()) {
+            $flashes[] = ['error', 'golden_market_mondial_relay.label.place_ignored'];
+        } elseif ([] !== $label->warnings) {
+            $flashes[] = ['info', 'golden_market_mondial_relay.label.warnings'];
+        }
+
+        return $flashes;
     }
 }

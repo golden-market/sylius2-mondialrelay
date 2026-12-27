@@ -24,7 +24,10 @@ final class LabelClient
     ) {
     }
 
-    /** @throws MondialRelayException */
+    /**
+     * @throws MondialRelayException when the service refused: nothing was created
+     * @throws UnknownOutcomeException when nobody can tell
+     */
     public function create(Settings $settings, LabelRequest $request): Label
     {
         try {
@@ -35,7 +38,7 @@ final class LabelClient
                 'max_duration' => 30,
             ])->getContent();
         } catch (ExceptionInterface $exception) {
-            throw new MondialRelayException('The label service did not answer.', 0, $exception);
+            throw new UnknownOutcomeException('The label service did not answer.', 0, $exception);
         }
 
         return $this->label($response);
@@ -73,8 +76,7 @@ final class LabelClient
         $add($shipment, 'OrderNo', $this->clean($request->orderNumber, '0-9A-Za-z_-', 15));
         $add($shipment, 'ParcelCount', '1');
         $add($shipment, 'DeliveryMode', '', ['Mode' => $settings->getDeliveryMode(), 'Location' => $request->pickupPointCountry . '-' . $request->pickupPointNumber]);
-        // The shop takes its parcels to the network: "merchant collection" in the documentation.
-        $add($shipment, 'CollectionMode', '', ['Mode' => 'CCC', 'Location' => '']);
+        $add($shipment, 'CollectionMode', '', ['Mode' => $settings->getCollectionMode(), 'Location' => '']);
         $parcel = $add($add($shipment, 'Parcels'), 'Parcel');
         $add($parcel, 'Weight', '', ['Value' => $request->weightInGrams, 'Unit' => 'gr']);
         $this->address($add, $add($shipment, 'Sender'), $request->sender);
@@ -124,22 +126,27 @@ final class LabelClient
         $response = (string) preg_replace('/^<\?xml[^>]*\?>/', '', ltrim($response));
         $document = new \DOMDocument();
         if ('' === $response || !@$document->loadXML($response, \LIBXML_NONET)) {
-            throw new MondialRelayException('The label service returned something that is not XML.');
+            throw new UnknownOutcomeException('The label service returned something that is not XML.');
         }
         $xpath = new \DOMXPath($document);
         $shipment = $xpath->evaluate('string(//*[local-name()="Shipment"]/@ShipmentNumber)');
         $url = $xpath->evaluate('string(//*[local-name()="Label"]/*[local-name()="Output"])');
-        if (!is_string($shipment) || !is_string($url) || '' === $shipment || 1 !== preg_match('~^https?://~', trim($url))) {
-            $reasons = [];
-            foreach ($xpath->query('//*[local-name()="Status"]') ?: [] as $status) {
-                if ($status instanceof \DOMElement) {
-                    $reasons[] = trim($status->getAttribute('Code') . ' ' . $status->getAttribute('Message'));
-                }
+        $statuses = [];
+        foreach ($xpath->query('//*[local-name()="Status"]') ?: [] as $status) {
+            if ($status instanceof \DOMElement) {
+                $statuses[] = trim($status->getAttribute('Code') . ' ' . $status->getAttribute('Message'));
+            }
+        }
+        // A number means the shipment exists, with or without a usable address of the label.
+        if (!is_string($shipment) || '' === $shipment) {
+            if ([] === $statuses) {
+                throw new UnknownOutcomeException('The label service answered without a shipment number nor a reason.');
             }
 
-            throw new MondialRelayException('No label was created. ' . implode('; ', $reasons));
+            throw new MondialRelayException('No label was created. ' . implode('; ', $statuses));
         }
+        $url = is_string($url) && 1 === preg_match('~^https?://~', trim($url)) ? trim($url) : '';
 
-        return new Label($shipment, trim($url));
+        return new Label($shipment, $url, $statuses);
     }
 }

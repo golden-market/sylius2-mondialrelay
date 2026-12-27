@@ -8,3 +8,11 @@ sylius_twig_hooks:
             golden_market_mondial_relay:
                 template: '@GoldenMarketSyliusMondialRelayPlugin/admin/shipment.html.twig'
                 priority: -100
+        'sylius_shop.checkout.complete.content.form':
+            golden_market_mondial_relay:
+                template: '@GoldenMarketSyliusMondialRelayPlugin/shop/chosen_points.html.twig'
+                priority: 50
+        'sylius_shop.account.order.show.content.main':
+            golden_market_mondial_relay:
+                template: '@GoldenMarketSyliusMondialRelayPlugin/shop/chosen_points.html.twig'
+                priority: 50

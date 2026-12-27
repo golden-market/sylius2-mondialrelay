@@ -16,6 +16,7 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -23,6 +24,7 @@ use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\Positive;
 use Symfony\Component\Validator\Constraints\Regex;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class SettingsType extends AbstractType
 {
@@ -33,6 +35,7 @@ final class SettingsType extends AbstractType
         #[Autowire(service: 'sylius.repository.shipping_method')]
         private readonly ShippingMethodRepositoryInterface $shippingMethodRepository,
         private readonly EncrypterInterface $encrypter,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -48,12 +51,13 @@ final class SettingsType extends AbstractType
 
         $builder
             ->add('shippingMethodCodes', ChoiceType::class, ['label' => self::PREFIX . 'shipping_methods', 'choices' => $methods, 'multiple' => true, 'expanded' => true, 'required' => false, 'choice_translation_domain' => false])
-            ->add('brand', TextType::class, ['label' => self::PREFIX . 'brand', 'required' => false, 'empty_data' => '', 'constraints' => [new Regex(pattern: '/^[0-9A-Za-z]{2}[0-9A-Za-z ]{6}$/')]])
+            ->add('brand', TextType::class, ['label' => self::PREFIX . 'brand', 'required' => false, 'empty_data' => '', 'constraints' => [new Regex(pattern: '/^[0-9A-Za-z]{2}[0-9A-Za-z ]{4,6}$/')]])
             ->add('newPrivateKey', PasswordType::class, ['label' => self::PREFIX . 'private_key', 'mapped' => false, 'required' => false, 'help' => self::PREFIX . 'secret_help'])
             ->add('apiLogin', TextType::class, $text('api_login', 255))
             ->add('newApiPassword', PasswordType::class, ['label' => self::PREFIX . 'api_password', 'mapped' => false, 'required' => false, 'help' => self::PREFIX . 'secret_help'])
             ->add('mode', ChoiceType::class, ['label' => self::PREFIX . 'mode', 'choices' => [self::PREFIX . 'sandbox' => Settings::SANDBOX, self::PREFIX . 'production' => Settings::PRODUCTION]])
             ->add('deliveryMode', ChoiceType::class, ['label' => self::PREFIX . 'delivery_mode', 'choices' => ['24R' => '24R', '24L (XL)' => '24L'], 'choice_translation_domain' => false])
+            ->add('collectionMode', ChoiceType::class, ['label' => self::PREFIX . 'collection_mode', 'choices' => [self::PREFIX . 'collected' => 'CCC', self::PREFIX . 'dropped' => 'REL']])
             ->add('gramsPerWeightUnit', IntegerType::class, ['label' => self::PREFIX . 'grams_per_weight_unit', 'constraints' => [new Positive()]])
             ->add('senderName', TextType::class, $text('sender_name', 30))
             ->add('senderStreet', TextType::class, $text('sender_street', 40))
@@ -76,6 +80,10 @@ final class SettingsType extends AbstractType
             $password = $event->getForm()->get('newApiPassword')->getData();
             if (is_string($password) && '' !== $password) {
                 $settings->setApiPassword($this->encrypter->encrypt($password));
+            }
+            // A ticked method without the means to search would block every customer who picks it.
+            if ([] !== $settings->getShippingMethodCodes() && !$settings->canSearch()) {
+                $event->getForm()->addError(new FormError($this->translator->trans('golden_market_mondial_relay.form.search_needed', [], 'validators')));
             }
         });
     }

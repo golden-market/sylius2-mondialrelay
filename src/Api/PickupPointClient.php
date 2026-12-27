@@ -35,6 +35,7 @@ final class PickupPointClient
      * @return list<Point>
      *
      * @throws MondialRelayException
+     * @throws \Sylius\Component\Payment\Encryption\Exception\EncryptionException when the key cannot be read
      */
     public function search(Settings $settings, string $country, string $postcode, string $number = ''): array
     {
@@ -43,7 +44,7 @@ final class PickupPointClient
         $values['Pays'] = strtoupper($country);
         $values['NumPointRelais'] = $number;
         $values['CP'] = $postcode;
-        $values['Action'] = '' === $number ? $settings->getDeliveryMode() : '';
+        $values['Action'] = $settings->getDeliveryMode();
         $values['NombreResultats'] = '10';
 
         $document = new \DOMDocument('1.0', 'UTF-8');

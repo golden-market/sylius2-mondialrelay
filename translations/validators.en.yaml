@@ -1,3 +1,5 @@
 golden_market_mondial_relay:
     pickup_point:
         required: Choose a pickup point.
+    form:
+        search_needed: "Type the merchant code and private key before ticking a shipping method."

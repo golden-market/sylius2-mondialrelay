@@ -1,3 +1,17 @@
 golden_market_mondial_relay:
     pickup_point:
         required: Choose a pickup point.
+    label:
+        created: "Mondial Relay label created. Its shipment number is the tracking number."
+        exists: "This shipment already has a label."
+        weight: "The parcel must weigh at least 10 grams."
+        refused: "Mondial Relay did not create the label. The details are in the logs."
+        unknown: "Unknown answer from Mondial Relay: the shipment may exist. Check Connect before trying again."
+        not_possible: "The label cannot be created. Check the Mondial Relay settings and the pickup point."
+        place_ignored: "Warning: Mondial Relay ignored the delivery place. Check the shipment on Connect."
+        warnings: "Mondial Relay returned a warning: see the logs."
+        blocked_not_placed: "No label: the order is not placed."
+        blocked_cancelled: "No label: the order or shipment is cancelled."
+        blocked_other_method: "No label: the shipment does not go by Mondial Relay."
+        blocked_no_point: "No label: no pickup point in the delivery country."
+        blocked_unpaid: "The label can be created once the order is paid."

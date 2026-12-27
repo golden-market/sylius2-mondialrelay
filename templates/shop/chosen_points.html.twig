@@ -1,0 +1,12 @@
+{% set order = hookable_metadata.context.order|default(hookable_metadata.context.resource|default(null)) %}
+{% for shipment in order ? order.shipments : [] %}
+    {% set point = golden_market_mondial_relay_point(shipment) %}
+    {% if point and golden_market_mondial_relay_is_used(shipment) %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <strong>{{ 'golden_market_mondial_relay.pickup_point.title'|trans }}</strong>
+                <div>{{ point.name }} — {{ point.street }}, {{ point.postcode }} {{ point.city }}</div>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
