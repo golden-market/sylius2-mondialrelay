@@ -22,15 +22,8 @@ final class PickupPointChosenValidator extends ConstraintValidator
         if (!$constraint instanceof PickupPointChosen) {
             throw new UnexpectedTypeException($constraint, PickupPointChosen::class);
         }
-        if (!$value instanceof OrderInterface) {
-            return;
-        }
-        foreach ($value->getShipments() as $shipment) {
-            if ($this->mondialRelay->isMondialRelay($shipment) && null === $this->mondialRelay->validPickupPoint($shipment)) {
-                $this->context->buildViolation($constraint->message)->addViolation();
-
-                return;
-            }
+        if ($value instanceof OrderInterface && $this->mondialRelay->isPickupPointMissing($value)) {
+            $this->context->buildViolation($constraint->message)->addViolation();
         }
     }
 }

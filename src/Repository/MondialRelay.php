@@ -7,6 +7,7 @@ namespace GoldenMarket\SyliusMondialRelayPlugin\Repository;
 use Doctrine\ORM\EntityManagerInterface;
 use GoldenMarket\SyliusMondialRelayPlugin\Entity\PickupPoint;
 use GoldenMarket\SyliusMondialRelayPlugin\Entity\Settings;
+use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface as CoreShipmentInterface;
 use Sylius\Component\Shipping\Model\ShipmentInterface;
 
@@ -33,6 +34,18 @@ class MondialRelay
         $code = $shipment->getMethod()?->getCode();
 
         return null !== $code && in_array($code, $this->settings()->getShippingMethodCodes(), true);
+    }
+
+    /** True when a shipment of the order goes by Mondial Relay without a usable pickup point. */
+    public function isPickupPointMissing(OrderInterface $order): bool
+    {
+        foreach ($order->getShipments() as $shipment) {
+            if ($this->isMondialRelay($shipment) && null === $this->validPickupPoint($shipment)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** The point, only when it is in the country the order goes to. */

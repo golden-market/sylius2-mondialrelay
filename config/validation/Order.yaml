@@ -1,5 +1,5 @@
 Sylius\Component\Core\Model\Order:
     constraints:
         - GoldenMarket\SyliusMondialRelayPlugin\Validator\PickupPointChosen:
-              # The shipping step and the last step of the checkout, never the cart.
-              groups: [golden_market_mondial_relay_shipping, sylius_checkout_complete]
+              # The last step of the checkout (shop and API), never the cart.
+              groups: [sylius_checkout_complete]
