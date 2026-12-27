@@ -11,6 +11,7 @@ golden_market_mondial_relay:
         place_ignored: "Attention : Mondial Relay a ignoré le lieu de livraison. Vérifiez l'expédition sur Connect."
         warnings: "Mondial Relay a renvoyé un avertissement : détail dans les journaux."
         blocked_not_placed: "Étiquette impossible : la commande n'est pas passée."
+        blocked_shipped: "Étiquette impossible : l'envoi est déjà expédié."
         blocked_cancelled: "Étiquette impossible : commande ou envoi annulé."
         blocked_other_method: "Étiquette impossible : l'envoi n'est pas en Mondial Relay."
         blocked_no_point: "Étiquette impossible : aucun point relais dans le pays de livraison."

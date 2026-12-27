@@ -44,7 +44,8 @@ final class PickupPointClient
         $values['Pays'] = strtoupper($country);
         $values['NumPointRelais'] = $number;
         $values['CP'] = $postcode;
-        $values['Action'] = $settings->getDeliveryMode();
+        // The type filter belongs to a search; asking for one point by its number is sent without it.
+        $values['Action'] = '' === $number ? $settings->getDeliveryMode() : '';
         $values['NombreResultats'] = '10';
 
         $document = new \DOMDocument('1.0', 'UTF-8');

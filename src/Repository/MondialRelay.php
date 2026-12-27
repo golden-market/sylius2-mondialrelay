@@ -48,6 +48,8 @@ class MondialRelay
         return match (true) {
             !$order instanceof OrderInterface, OrderInterface::STATE_CART === $order->getState() => 'not_placed',
             OrderInterface::STATE_CANCELLED === $order->getState(), CoreShipmentInterface::STATE_CANCELLED === $shipment->getState() => 'cancelled',
+            // Its tracking number, typed by hand or received, must not be replaced.
+            CoreShipmentInterface::STATE_SHIPPED === $shipment->getState() => 'shipped',
             !$this->isMondialRelay($shipment) => 'other_method',
             null === $this->validPickupPoint($shipment) => 'no_point',
             OrderPaymentStates::STATE_PAID !== $order->getPaymentState() => 'unpaid',
