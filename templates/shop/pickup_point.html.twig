@@ -3,6 +3,10 @@
 {% set settings = golden_market_mondial_relay_settings() %}
 {% if shipment and settings.canSearch and settings.shippingMethodCodes is not empty %}
     {% set point = golden_market_mondial_relay_point(shipment) %}
+    {# The checkout header of Sylius shows no messages before the last step. #}
+    {% if hookable_metadata.context.index == 1 %}
+        {% include '@SyliusShop/shared/flashes.html.twig' %}
+    {% endif %}
     <div class="card mb-4 d-none" data-live-ignore id="mondial-relay-{{ shipment.id }}"
          data-mondial-relay
          data-methods="{{ settings.shippingMethodCodes|json_encode }}"
