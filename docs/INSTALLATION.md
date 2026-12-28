@@ -48,6 +48,22 @@ Les codes d'accès sont chiffrés avec la clé de paiement de Sylius : la géné
 
 La recherche de points relais n'a pas de plateforme de test dans ce plugin : elle utilise le compte saisi.
 
+## Point relais dans les e-mails
+
+Les e-mails de commande et d'expédition de Sylius appartiennent à la boutique : les surcharger pour y
+ajouter le point. `templates/bundles/SyliusCoreBundle/Email/orderConfirmation.html.twig` :
+
+```twig
+{% extends '@!SyliusCore/Email/orderConfirmation.html.twig' %}
+
+{% block content %}
+    {{ parent() }}
+    {{ include('@GoldenMarketSyliusMondialRelayPlugin/email/pickup_point.html.twig') }}
+{% endblock %}
+```
+
+Même chose pour `shipmentConfirmation.html.twig`.
+
 ## Sources
 
 - Recherche : « Web Service Solution » V5.14, <https://storage.mondialrelay.fr/web-service-solution-v514-EN.pdf>

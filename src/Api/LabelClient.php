@@ -99,7 +99,7 @@ final class LabelClient
         $add($node, 'PostCode', $this->clean($address->postcode, 'A-Za-z0-9 -', 10));
         $add($node, 'City', $this->clean($address->city, 'A-Za-z_\-\' ', 30));
         $add($node, 'AddressAdd1', $isCompany ? $this->clean($address->company, $text, 30) : '');
-        $add($node, 'MobileNo', $this->phone($address->phone));
+        $add($node, 'MobileNo', Phone::accepted($address->phone, $address->country));
         $add($node, 'Email', 1 === preg_match('/^[\w\-.@]{7,70}$/', $address->email) ? $address->email : '');
     }
 
@@ -110,14 +110,6 @@ final class LabelClient
         $kept = (string) preg_replace('~[^' . $allowed . ']+~', ' ', $ascii);
 
         return trim(substr(trim((string) preg_replace('/\s+/', ' ', $kept)), 0, $length));
-    }
-
-    /** French numbers only are checked by the documentation: any other shape is left out. */
-    private function phone(string $phone): string
-    {
-        $digits = (string) preg_replace('/[^0-9+]/', '', $phone);
-
-        return 1 === preg_match('/^((00|\+)33|0)[1-9][0-9]{8}$/', $digits) ? $digits : '';
     }
 
     private function label(string $response): Label

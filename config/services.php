@@ -16,7 +16,7 @@ return static function (ContainerConfigurator $container): void {
         ->exclude([
             '../src/{DependencyInjection,Entity,Migrations,Controller,Menu}/',
             '../src/GoldenMarketSyliusMondialRelayPlugin.php',
-            '../src/Api/{LabelRequest,Address,Point,Label,MondialRelayException,UnknownOutcomeException}.php',
+            '../src/Api/{LabelRequest,Address,Point,Label,CountryCode,Phone,MondialRelayException,UnknownOutcomeException}.php',
             '../src/Validator/PickupPointChosen.php',
         ]);
     $services->load('GoldenMarket\SyliusMondialRelayPlugin\Controller\\', '../src/Controller/')

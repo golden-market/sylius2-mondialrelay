@@ -7,9 +7,11 @@ namespace GoldenMarket\SyliusMondialRelayPlugin\Controller;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\Address;
+use GoldenMarket\SyliusMondialRelayPlugin\Api\CountryCode;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\LabelClient;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\LabelRequest;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\MondialRelayException;
+use GoldenMarket\SyliusMondialRelayPlugin\Api\Phone;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\UnknownOutcomeException;
 use GoldenMarket\SyliusMondialRelayPlugin\Repository\MondialRelay;
 use Psr\Log\LoggerInterface;
@@ -95,7 +97,7 @@ final class LabelController
                 $point->getCountry(),
                 $point->getNumber(),
                 new Address('', '', $settings->getSenderName(), $settings->getSenderStreet(), $settings->getSenderPostcode(), $settings->getSenderCity(), $settings->getSenderCountry(), $settings->getSenderPhone(), $settings->getSenderEmail()),
-                new Address((string) $address->getFirstName(), (string) $address->getLastName(), (string) $address->getCompany(), (string) $address->getStreet(), (string) $address->getPostcode(), (string) $address->getCity(), (string) $address->getCountryCode(), (string) $address->getPhoneNumber(), (string) $order->getCustomer()?->getEmail()),
+                new Address((string) $address->getFirstName(), (string) $address->getLastName(), (string) $address->getCompany(), (string) $address->getStreet(), (string) $address->getPostcode(), (string) $address->getCity(), CountryCode::forService((string) $address->getCountryCode()), (string) $address->getPhoneNumber(), (string) $order->getCustomer()?->getEmail()),
             ));
         } catch (UnknownOutcomeException $exception) {
             $this->logger->critical('Mondial Relay: unknown outcome, check the account before retrying.', ['order' => $order->getNumber(), 'exception' => $exception]);
@@ -112,6 +114,10 @@ final class LabelController
         $shipment->setTracking($label->shipmentNumber);
 
         $flashes = [['success', 'golden_market_mondial_relay.label.created']];
+        $phone = (string) $address->getPhoneNumber();
+        if ('' !== $phone && '' === Phone::accepted($phone, CountryCode::forService((string) $address->getCountryCode()))) {
+            $flashes[] = ['info', 'golden_market_mondial_relay.label.phone_left_out'];
+        }
         if ($label->ignoredTheDeliveryPlace()) {
             $flashes[] = ['error', 'golden_market_mondial_relay.label.place_ignored'];
         } elseif ([] !== $label->warnings) {

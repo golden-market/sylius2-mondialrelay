@@ -15,7 +15,7 @@ Ce que fait le plugin :
 - sur la commande dans l'admin : point choisi, création de l'étiquette (une seule, commande payée), numéro repris comme numéro de suivi.
 
 Recherche limitée à 30 appels par tranche de 10 minutes et par adresse IP, résultats gardés 10 minutes.
-Le point relais n'apparaît pas dans les e-mails.
+Le point relais apparaît au récapitulatif, sur la commande du compte client et, après la mise en place décrite dans la documentation, dans les e-mails.
 
 Non couvert : carte géographique, suivi du colis, retours, livraison à domicile, plusieurs colis, API « headless » de choix du point.
 

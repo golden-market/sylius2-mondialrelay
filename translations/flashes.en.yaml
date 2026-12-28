@@ -10,6 +10,7 @@ golden_market_mondial_relay:
         not_possible: "The label cannot be created. Check the Mondial Relay settings and the pickup point."
         place_ignored: "Warning: Mondial Relay ignored the delivery place. Check the shipment on Connect."
         warnings: "Mondial Relay returned a warning: see the logs."
+        phone_left_out: "The customer phone number has no format Mondial Relay accepts: it was not sent. Expected the international format (+32…, +377…)."
         blocked_not_placed: "No label: the order is not placed."
         blocked_shipped: "No label: the shipment has already been sent."
         blocked_cancelled: "No label: the order or shipment is cancelled."

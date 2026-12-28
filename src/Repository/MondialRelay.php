@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GoldenMarket\SyliusMondialRelayPlugin\Repository;
 
 use Doctrine\ORM\EntityManagerInterface;
+use GoldenMarket\SyliusMondialRelayPlugin\Api\CountryCode;
 use GoldenMarket\SyliusMondialRelayPlugin\Entity\PickupPoint;
 use GoldenMarket\SyliusMondialRelayPlugin\Entity\Settings;
 use Sylius\Component\Core\Model\OrderInterface;
@@ -75,6 +76,6 @@ class MondialRelay
         $point = $this->pickupPoint($shipment);
         $country = $shipment->getOrder()?->getShippingAddress()?->getCountryCode();
 
-        return null !== $point && $point->getCountry() === $country ? $point : null;
+        return null !== $point && null !== $country && $point->getCountry() === CountryCode::forService($country) ? $point : null;
     }
 }

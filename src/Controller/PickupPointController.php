@@ -6,6 +6,7 @@ namespace GoldenMarket\SyliusMondialRelayPlugin\Controller;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use GoldenMarket\SyliusMondialRelayPlugin\Api\CountryCode;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\MondialRelayException;
 use GoldenMarket\SyliusMondialRelayPlugin\Api\PickupPointClient;
 use GoldenMarket\SyliusMondialRelayPlugin\Entity\PickupPoint;
@@ -48,7 +49,7 @@ final class PickupPointController
     public function search(Request $request): JsonResponse
     {
         $this->cart($request->query->getString('_token'));
-        $country = strtoupper($request->query->getString('country'));
+        $country = CountryCode::forService(strtoupper($request->query->getString('country')));
         $postcode = trim($request->query->getString('postcode'));
         if (1 !== preg_match('/^[A-Z]{2}$/', $country) || 1 !== preg_match('/^[0-9A-Z -]{2,10}$/i', $postcode)) {
             return new JsonResponse(['points' => []], 422);
@@ -88,6 +89,7 @@ final class PickupPointController
             }
         }
         $country = $cart->getShippingAddress()?->getCountryCode();
+        $country = null === $country ? null : CountryCode::forService($country);
         if (!$shipment instanceof ShipmentInterface || null === $country || 1 !== preg_match('/^[0-9]{6}$/', $number)) {
             return new JsonResponse([], 422);
         }
